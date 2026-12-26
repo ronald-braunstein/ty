@@ -1,4 +1,4 @@
-# Dataclass descriptor fields
+# SQLAlchemy typing in ty
 
 This build of [ty](https://github.com/astral-sh/ty) adds an opt-in rule for
 annotation-only fields in standard dataclasses. For a matching field, the
@@ -6,12 +6,12 @@ instance stores the descriptor object. Fields assigned a descriptor on the
 class continue to use its descriptor protocol.
 [Upstream issue](https://github.com/astral-sh/ty/issues/5146)
 
-The wheel distribution is `ty-descriptor` and it provides the `ty` executable.
+The `ty-forked-for-sqlalchemy` wheel provides the `ty` executable.
 Install it in its own environment so it has a separate executable from stock
 ty. The [release manifest](release.toml) records the upstream packaging and
 Rust source revisions. Each wheel links to the commit used to build it.
 
-## Enable the rule
+## Dataclass descriptor storage
 
 Add this to the project's `pyproject.toml` and use the fully qualified name of
 the descriptor class you want to match. Subclasses of that class also match.
@@ -27,11 +27,27 @@ declared-only = true
 attribute-type-subclass-of = ["sqlalchemy.orm.attributes.InstrumentedAttribute"]
 ```
 
+## Declarative mapped columns
+
+SQLAlchemy uses `Mapped[T] = mapped_column(...)` in declarative models and replaces
+the initializer with an instrumented attribute. The initializer is typed as
+`MappedColumn[Any]`, which can trigger `unsound-assignment`. Enable this option
+to accept that initializer in annotated fields of `DeclarativeBase` and
+`DeclarativeBaseNoMeta` subclasses.
+
+```toml
+[tool.ty.plugins]
+sqlalchemy-mapped-column-assignments = true
+```
+
+The option applies to the declaration. ty still checks type compatibility on
+instance writes and ordinary assignments.
+
 ## Build a release
 
-Use the upstream ty tag and the Ruff revision it pins as the base for
-[the patch](dataclass-descriptor-fields.patch). Update `release.toml` and apply
-the patch with `python descriptor-fork/prepare.py --source-url <commit permalink>`.
+Use the upstream ty tag and the Ruff revision it pins as the base for the
+patches listed in `release.toml`. Update the manifest and apply the patches
+with `python descriptor-fork/prepare.py --source-url <commit permalink>`.
 The `descriptor-fork` branch builds and smoke-tests wheels for x86-64 and ARM64
 on Linux and macOS. Attach the four wheels from the same successful build to a
 GitHub Release for that commit.

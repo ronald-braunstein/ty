@@ -31,7 +31,8 @@ def prepare(source_url: str) -> None:
 
     git(ROOT, "submodule", "update", "--init", "--", "ruff")
     ruff = ROOT / "ruff"
-    git(ruff, "apply", "--index", str(HERE / RELEASE["patch"]))
+    for patch in RELEASE["patches"]:
+        git(ruff, "apply", "--index", str(HERE / patch))
     git(ruff, "diff", "--cached", "--check")
 
     project = ROOT / "pyproject.toml"

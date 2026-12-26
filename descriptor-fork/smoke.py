@@ -29,6 +29,9 @@ class Value:
 assert_type(Value(Descriptor()).field, Descriptor)
 """
 PLUGIN = """
+[tool.ty.plugins]
+sqlalchemy-mapped-column-assignments = true
+
 [[tool.ty.plugins.rules]]
 name = "descriptor-storage"
 action = "skip-descriptor-get"

@@ -43,6 +43,26 @@ sqlalchemy-mapped-column-assignments = true
 The option applies to the declaration. ty still checks type compatibility on
 instance writes and ordinary assignments.
 
+## Implicit re-exports
+
+Enable `implicit-reexport` to report named imports of incidental bindings from
+project Python modules. A module can export a name through `__all__` or
+`from source import name as name`.
+
+```toml
+[tool.ty.rules]
+implicit-reexport = "warn"
+
+[[tool.ty.overrides]]
+include = ["legacy/**"]
+
+[tool.ty.overrides.analysis]
+allow-implicit-reexports = true
+```
+
+The override permits other modules to import incidental bindings **from**
+`legacy`. Imports **within** `legacy` still follow the supplying module's policy.
+
 ## Build a release
 
 Use the upstream ty tag and the Ruff revision it pins as the base for the

@@ -1,7 +1,7 @@
 name: Build descriptor fork wheels
 on:
   push:
-    branches: [descriptor-fork]
+    branches: [descriptor-fork, implicit-reexport]
     paths:
       - descriptor-fork/**
       - .github/workflows/descriptor-wheels.yml

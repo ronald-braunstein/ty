@@ -73,6 +73,25 @@ def smoke() -> None:
         config.write_text(PLUGIN)
         subprocess.run([ty, "check", "repro.py"], cwd=project, check=True)
 
+        (project / "origin.py").write_text("class Item: ...\n")
+        (project / "provider.py").write_text("from origin import Item\n")
+        (project / "consumer.py").write_text("from provider import Item\n")
+        rules = '\n[tool.ty.rules]\nimplicit-reexport = "error"\n'
+        config.write_text(PLUGIN + rules)
+        command = [ty, "check", "--output-format", "concise", "consumer.py"]
+        strict = subprocess.run(
+            command, cwd=project, capture_output=True, text=True, check=False
+        )
+        assert strict.returncode == 1 and "error[implicit-reexport]" in strict.stdout, strict
+        config.write_text(PLUGIN + rules + '''
+[[tool.ty.overrides]]
+include = ["provider.py"]
+
+[tool.ty.overrides.analysis]
+allow-implicit-reexports = true
+''')
+        subprocess.run(command, cwd=project, check=True)
+
 
 if __name__ == "__main__":
     smoke()
